@@ -18,6 +18,8 @@ class Ticket(TicketCreate):
   status : str = ""
   created_at : datetime = None
 
+ 
+
 '''
 class Ticket(TicketCreate):
   id : int = Field(default_factory=lambda: next(counter))

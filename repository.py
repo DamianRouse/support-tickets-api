@@ -1,6 +1,6 @@
 from itertools import count
 from datetime import datetime,timezone
-from asyncio import Lock
+from threading import Lock
 from models import Ticket, TicketCreate
 
 class TicketRepository:
