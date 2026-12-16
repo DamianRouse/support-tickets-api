@@ -14,24 +14,35 @@ class TicketCreate(BaseModel):
   customer_email : str  = Field(pattern=r"^.*@.*\..*$")
 
 class Ticket(TicketCreate):
+  id : int = 0
+  status : str = ""
+  created_at : datetime = None
+
+'''
+class Ticket(TicketCreate):
   id : int = Field(default_factory=lambda: next(counter))
   status : str = "open"
   created_at : datetime = Field(default_factory=datetime.now)
+'''
 
 
-example = TicketCreate(
-  title="adad",
-  description="vfvf",
-  priority="low",
-  customer_email="yes@example.com"
-)
+def ModelsTest():
+  example = TicketCreate(
+    title="adad",
+    description="vfvf",
+    priority="low",
+    customer_email="yes@example.com"
+  )
 
-example2 = Ticket(
-  title="adad",
-  description="vfvf",
-  priority="low",
-  customer_email="yes@example.com"
-)
+  example2 = Ticket(
+    title="adad",
+    description="vfvf",
+    priority="low",
+    customer_email="yes@example.com"
+  )
 
-print(example)
-print(example2)
+  print(example)
+  print(example2)
+
+if __name__ == "__main__":
+  ModelsTest()
