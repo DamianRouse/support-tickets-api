@@ -30,13 +30,13 @@ class TicketRepository:
 
   def find_by_email(self, email) -> Ticket | None:
     for ticket in self._tickets.values():
-      if ticket.customer_email == email:
+      if ticket.customer_email.lower() == email.lower():
         return ticket
     return None
 
   def find_by_title(self, title):
     for ticket in self._tickets.values():
-      if ticket.title == title:
+      if ticket.title.lower() == title.lower():
         return ticket
     return None
 
