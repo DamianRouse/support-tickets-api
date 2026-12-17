@@ -1,4 +1,3 @@
-import asyncio
 from repository import TicketRepository
 from models import Ticket, TicketCreate
 

@@ -1,1 +1,1 @@
-##This project's purpose is to practice and utilize fastapi to handle tickets.
+# This project's purpose is to practice and utilize fastapi to handle tickets.
