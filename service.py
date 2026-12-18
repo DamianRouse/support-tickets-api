@@ -41,7 +41,7 @@ class TicketService:
 
       #Check for duplicates without using keys
       ticket_by_email = self.rep.find_by_email(ticketC.customer_email)
-      ticket_by_title = self.rep.find_by_title(ticketC.title)
+      ticket_by_title = self.rep.find_by_title(ticketC.title, True)
       if ticket_by_email is not None and ticket_by_email == ticket_by_title:
         raise DuplicateTicket()
 
@@ -50,7 +50,7 @@ class TicketService:
 
       #The new ticket should use the key if it was given one
       if key is not None:
-        self.repo.save_key(key, ticketC, ticket)
+        self.rep.save_key(key, ticketC, ticket)
       return ticket
 
   #This retrieves the ticket from the rep its id
@@ -60,8 +60,16 @@ class TicketService:
       raise TicketNotFound()
     return ticket
 
+  #Retrieves the list if status is None (all valid statuses), open, or closed
+  def list(self, status : bool | None):
+    #no other status is allowed
+    if status != None and status != "open" and status != "closed":
+      raise KeyReused("Status can allow by open or closed")
+    return self.rep.list_all(status)
+      
+
   #This retrieves the list from the rep and prints it
-  def list(self, statusBool : bool = False):
+  def print_list(self, statusBool : bool = False):
     theList = self.rep.list_all()
     if statusBool:
       for t in theList:
@@ -83,7 +91,7 @@ class TicketService:
 
     #Check whether changing the ticket will result in a duplicate
     ticket_by_email = self.rep.find_by_email(data.customer_email)
-    ticket_by_title = self.rep.find_by_title(data.title)
+    ticket_by_title = self.rep.find_by_title(data.title, True)
     if ticket_by_email is not None and ticket_by_email == ticket_by_title:
       raise DuplicateTicket()
 
@@ -101,7 +109,12 @@ class TicketService:
 
   #This tells the rep to delete a ticket with this id
   def delete(self, ticket_id: int):
-    self.rep.delete(ticket_id)
+    ticket = self.rep.get(ticket_id)
+    if ticket:
+      #Only allowed to delete closed tickets
+      if ticket.status != "closed":
+        raise DuplicateTicket("Only closed tickets can be deleted.")
+      self.rep.delete(ticket_id)
       
 
 #Tests

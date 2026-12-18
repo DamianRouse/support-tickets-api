@@ -13,7 +13,7 @@ class TicketRepository:
 
   #When an entry is added, create a ticket, make new id, then add the ticket
   def add(self, ticketCreate : TicketCreate) -> Ticket:
-    ticket = Ticket(id=next(self._ids), status = "open", created_at=datetime.now(timezone.utc),
+    ticket = Ticket(id = next(self._ids), status = "open", created_at=datetime.now(timezone.utc),
     **ticketCreate.model_dump())
     self._tickets[ticket.id] = ticket
     return ticket
@@ -23,8 +23,11 @@ class TicketRepository:
     return self._tickets.get(ticket_id)
 
   #Gets a list of all the tickets, excluding the list keys
-  def list_all(self) -> list[Ticket]:
-    return list(self._tickets.values())
+  def list_all(self, status : bool | None = None) -> list[Ticket]:
+    if status == None:
+      return list(self._tickets.values())
+    else:
+      return [x for x in self._tickets.values() if x.status == status]
 
   #Get the id from the ticket and save it into the list
   def save(self, ticket : Ticket) -> Ticket:
@@ -43,19 +46,21 @@ class TicketRepository:
     return None
 
   #Searches the list by title and finds a ticket with the same title
-  def find_by_title(self, title : str) -> Ticket | None:
+  def find_by_title(self, title : str, excludeClosed : bool = False) -> Ticket | None:
     for ticket in self._tickets.values():
       if ticket.title.lower() == title.lower():
-        return ticket
+        #Exclude closed when true
+        if not (excludeClosed and ticket.status == "closed"):
+          return ticket
     return None
 
   #Attempts to get the key pair using the Idempotency Key
-  def get_key(self, key : str) -> {TicketCreate, Ticket} | None:
+  def get_key(self, key : str) -> tuple[TicketCreate, Ticket] | None:
     return self._keys.get(key)
 
   #Saves the Idempotency Key  to hold the key pair
   def save_key(self, key : str, ticketC : TicketCreate, ticket : Ticket):
-    self._keys[key] = {ticketC, ticket}
+    self._keys[key] = (ticketC, ticket)
 
   def close(self, ticket_id: int) -> Ticket | None:
     ticket = self.get(ticket_id)

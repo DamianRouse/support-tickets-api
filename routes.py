@@ -1,5 +1,5 @@
-from fastapi import APIRouter,status, Header
-from typing import Annotated
+from fastapi import APIRouter,status, Header, Query
+from typing import Annotated, Optional
 from models import Ticket, TicketCreate
 from dependencies import ServiceDep
 
@@ -7,12 +7,12 @@ router = APIRouter(prefix="/tickets", tags=["tickets"])
                       # ONE store for the whole app
 
 @router.post("", response_model=Ticket, status_code=status.HTTP_201_CREATED)
-def create_ticket(data: Ticket, service : ServiceDep, idempotency_key : Annotated[str | None, Header()] = None):           
+def create_ticket(data: TicketCreate, service : ServiceDep, idempotency_key : Annotated[str | None, Header()] = None):           
   return service.create(data,idempotency_key) # a service using the shared store
 
 @router.get("", response_model=list[Ticket])
-def get_tickets(service : ServiceDep):    
-  return service.list()
+def get_tickets(service : ServiceDep, status : bool | None = None):    
+  return service.list(status)
 
 @router.get("/{ticket_id}", response_model=Ticket)
 def get_ticket(ticket_id: int, service : ServiceDep):
