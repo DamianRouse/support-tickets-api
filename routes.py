@@ -1,13 +1,14 @@
-from fastapi import APIRouter,status
-from models import Ticket
+from fastapi import APIRouter,status, Header
+from typing import Annotated
+from models import Ticket, TicketCreate
 from dependencies import ServiceDep
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
                       # ONE store for the whole app
 
 @router.post("", response_model=Ticket, status_code=status.HTTP_201_CREATED)
-def create_ticket(data: Ticket, service : ServiceDep):           
-  return service.create(data) # a service using the shared store
+def create_ticket(data: Ticket, service : ServiceDep, idempotency_key : Annotated[str | None, Header()] = None):           
+  return service.create(data,idempotency_key) # a service using the shared store
 
 @router.get("", response_model=list[Ticket])
 def get_tickets(service : ServiceDep):    
@@ -16,3 +17,17 @@ def get_tickets(service : ServiceDep):
 @router.get("/{ticket_id}", response_model=Ticket)
 def get_ticket(ticket_id: int, service : ServiceDep):
   return service.get(ticket_id)
+
+
+
+@router.put("/{ticket_id}", response_model=Ticket)
+def replace_ticket(ticket_id: int, data : TicketCreate, service : ServiceDep):
+  return service.replace(ticket_id, data)
+
+@router.post("/{ticket_id}/close", response_model=Ticket)
+def close_ticket(ticket_id: int, service: ServiceDep):
+  return service.close(ticket_id)
+
+@router.delete("/{ticket_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_ticket(ticket_id: int, service: ServiceDep):
+  service.delete(ticket_id)

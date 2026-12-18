@@ -4,42 +4,67 @@ from threading import Lock
 from models import Ticket, TicketCreate
 
 class TicketRepository:
+  #Constructs the TicketRepository
   def __init__(self):
     self._tickets : dict[int, Ticket] = {}
     self._ids = count(1)
     self.lock = Lock()
+    self._keys : dict[str, {TicketCreate, Ticket}] = {}
 
+  #When an entry is added, create a ticket, make new id, then add the ticket
   def add(self, ticketCreate : TicketCreate) -> Ticket:
     ticket = Ticket(id=next(self._ids), status = "open", created_at=datetime.now(timezone.utc),
     **ticketCreate.model_dump())
     self._tickets[ticket.id] = ticket
     return ticket
 
+  #Attempt to fitch the ticket using its id
   def get(self, ticket_id : int) -> Ticket | None:
     return self._tickets.get(ticket_id)
 
+  #Gets a list of all the tickets, excluding the list keys
   def list_all(self) -> list[Ticket]:
     return list(self._tickets.values())
 
+  #Get the id from the ticket and save it into the list
   def save(self, ticket : Ticket) -> Ticket:
     self._tickets[ticket.id] = ticket
     return ticket
 
+  #Deletes the ticket with the specified ticket id
   def delete(self, ticket_id : int) -> None:
     del self._tickets[ticket_id]
 
-  def find_by_email(self, email) -> Ticket | None:
+  #Searches the list by value and finds a ticket with the same email
+  def find_by_email(self, email : str) -> Ticket | None:
     for ticket in self._tickets.values():
       if ticket.customer_email.lower() == email.lower():
         return ticket
     return None
 
-  def find_by_title(self, title):
+  #Searches the list by title and finds a ticket with the same title
+  def find_by_title(self, title : str) -> Ticket | None:
     for ticket in self._tickets.values():
       if ticket.title.lower() == title.lower():
         return ticket
     return None
 
+  #Attempts to get the key pair using the Idempotency Key
+  def get_key(self, key : str) -> {TicketCreate, Ticket} | None:
+    return self._keys.get(key)
+
+  #Saves the Idempotency Key  to hold the key pair
+  def save_key(self, key : str, ticketC : TicketCreate, ticket : Ticket):
+    self._keys[key] = {ticketC, ticket}
+
+  def close(self, ticket_id: int) -> Ticket | None:
+    ticket = self.get(ticket_id)
+    if ticket:
+      ticket.status = "closed"
+    return ticket
+
+
+#Tests
 def RepositoryTest():
   example = TicketCreate(
     title="adad",

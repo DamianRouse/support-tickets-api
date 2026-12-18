@@ -1,11 +1,7 @@
-from fastapi import FastAPI
 from pydantic import BaseModel,Field
-from itertools import count
 from datetime import datetime
 
-priorities = ["low", "medium", "high", "urgent"]
-
-counter = count(1)
+#Holds the definitions of TicketCreate and Ticket
 
 class TicketCreate(BaseModel):
   title : str = Field(min_length=3, max_length=120)
